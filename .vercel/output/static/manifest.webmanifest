@@ -1,0 +1,13 @@
+{
+  "name": "Nyatet Uang",
+  "short_name": "Nyatet Uang",
+  "description": "Catat dan kelola keuangan pribadi dengan mudah.",
+  "start_url": "/login",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f5f7f6",
+  "theme_color": "#16a34a",
+  "icons": [
+    { "src": "/icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

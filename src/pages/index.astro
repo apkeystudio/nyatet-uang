@@ -975,7 +975,7 @@ const userInitials =
 
   // ================= EVENT LISTENERS =================
   document.getElementById('toggle-balance')!.addEventListener('click', toggleBalance);
-  document.getElementById('transfer-btn')!.addEventListener('click', () => showToast('Fitur Transfer antar dompet segera hadir'));
+  document.getElementById('transfer-btn')!.addEventListener('click', () => showToast('Transfer antar dompet memerlukan pilihan dompet tujuan'));
   document.getElementById('new-budget-btn')!.addEventListener('click', () => showToast('Tambah target baru'));
   document.querySelectorAll<HTMLElement>('[data-feature]').forEach((button) => button.addEventListener('click', () => {
     const feature = button.dataset.feature;

@@ -1,0 +1,108 @@
+{
+	"version": 3,
+	"routes": [
+		{
+			"handle": "filesystem"
+		},
+		{
+			"src": "^/_astro/(.*)$",
+			"headers": {
+				"cache-control": "public, max-age=31536000, immutable"
+			},
+			"continue": true
+		},
+		{
+			"src": "^/_server-islands/([^/]+?)/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/_image/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/404/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/api/admin/dashboard/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/api/admin/transactions/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/api/auth/login/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/api/auth/logout/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/api/categories/([^/]+?)/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/api/categories/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/api/finance/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/api/realtime/config/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/api/settings/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/api/upload/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/api/users/([^/]+?)/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/api/users/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/dashboard/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/data/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/kategori/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/login/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/setting/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/user/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/.*$",
+			"dest": "_render",
+			"status": 404
+		}
+	]
+}
