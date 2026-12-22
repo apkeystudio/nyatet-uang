@@ -499,7 +499,7 @@ const userInitials =
             <div class="relative">
               <span class="absolute left-4 top-1/2 -translate-y-1/2 text-lg font-bold text-slate-400">Rp</span>
               <input
-                type="number"
+                type="text"
                 id="input-amount"
                 required
                 min="1"
@@ -820,7 +820,7 @@ const userInitials =
   // Simpan Transaksi Baru
   async function saveTransaction(e: SubmitEvent) {
     e.preventDefault();
-    const amount = parseInt((document.getElementById('input-amount') as HTMLInputElement).value, 10);
+    const amount = Number((document.getElementById('input-amount') as HTMLInputElement).value.replace(/\D/g, ''));
     const title = (document.getElementById('input-title') as HTMLInputElement).value.trim();
     const category = (document.getElementById('input-category') as HTMLSelectElement).value;
 
@@ -992,6 +992,11 @@ const userInitials =
   document.getElementById('transaction-form')!.addEventListener('submit', saveTransaction as EventListener);
 
   const searchInput = document.getElementById('search-input') as HTMLInputElement;
+  const amountInput = document.getElementById('input-amount') as HTMLInputElement;
+  amountInput.addEventListener('input', () => {
+    const digits = amountInput.value.replace(/\D/g, '');
+    amountInput.value = digits ? Number(digits).toLocaleString('id-ID') : '';
+  });
   searchInput.addEventListener('keyup', renderTransactions);
   searchInput.addEventListener('input', renderTransactions);
 
