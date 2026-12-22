@@ -2,9 +2,12 @@
   "name": "dompethijau",
   "type": "module",
   "version": "1.0.0",
+  "engines": {
+    "node": "20.x"
+  },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && if [ -f .vercel/output/functions/_render.func/.vc-config.json ]; then perl -pi -e 's/nodejs18\\.x/nodejs20.x/g' .vercel/output/functions/_render.func/.vc-config.json; fi",
     "preview": "astro preview",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",

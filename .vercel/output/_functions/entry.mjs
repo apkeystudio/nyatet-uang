@@ -1,6 +1,6 @@
 import { renderers } from './renderers.mjs';
 import { c as createExports, s as serverEntrypointModule } from './chunks/_@astrojs-ssr-adapter_Bsno8f7O.mjs';
-import { manifest } from './manifest_CPqy8lcc.mjs';
+import { manifest } from './manifest_BaawpkSI.mjs';
 
 const serverIslandMap = new Map();;
 
@@ -57,7 +57,7 @@ const _manifest = Object.assign(manifest, {
     middleware: () => import('./_astro-internal_middleware.mjs')
 });
 const _args = {
-    "middlewareSecret": "4943cd2b-bf10-4304-a94f-3f7a533709ff",
+    "middlewareSecret": "3b26b74d-bae0-4724-b55a-14577e4965fc",
     "skewProtection": false
 };
 const _exports = createExports(_manifest, _args);
