@@ -4,6 +4,7 @@ import { fail, guardSameOrigin, handleApiError, jsonError, jsonResponse, readJso
 import { verifyPassword } from '../../lib/auth';
 import { getUserSettings, saveUserSettings } from '../../lib/finance';
 import { prisma } from '../../lib/prisma';
+import { triggerRealtime } from '../../lib/realtime';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -77,6 +78,7 @@ export const PUT: APIRoute = async ({ request, locals }) => {
       notif_backup_reminder: body.notif_backup_reminder,
       notif_product_updates: body.notif_product_updates,
     });
+    await triggerRealtime('data-updated', { ownerId: current.id, action: 'settings.updated' });
 
     return jsonResponse({
       ok: true,

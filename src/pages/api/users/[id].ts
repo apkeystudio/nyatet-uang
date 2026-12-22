@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import bcrypt from 'bcryptjs';
 import { fail, guardAdmin, guardSameOrigin, handleApiError, jsonResponse, readJsonBody } from '../../../lib/api';
 import { prisma } from '../../../lib/prisma';
+import { triggerRealtime } from '../../../lib/realtime';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -72,6 +73,7 @@ export const PATCH: APIRoute = async ({ request, params, locals }) => {
     if (data.is_active === false) {
       await prisma.session.deleteMany({ where: { user_id: id } });
     }
+    await triggerRealtime('data-updated', { action: 'user.updated' });
 
     return jsonResponse({
       ok: true,

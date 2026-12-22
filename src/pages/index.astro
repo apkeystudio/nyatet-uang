@@ -503,6 +503,7 @@ const userInitials =
         </div>
 
         <form id="transaction-form" class="space-y-4">
+          <input type="hidden" id="transaction-id" />
           <!-- Nominal -->
           <div>
             <label class="block text-[11px] font-bold text-slate-500 mb-1.5" for="input-amount">Nominal (Rp)</label>
@@ -598,6 +599,8 @@ const userInitials =
     CheckCircle,
     Plus,
     LogOut,
+    Pencil,
+    Trash2,
     TrendingUp,
     Repeat2,
     HandCoins,
@@ -628,6 +631,8 @@ const userInitials =
     CheckCircle,
     Plus,
     LogOut,
+    Pencil,
+    Trash2,
     TrendingUp,
     Repeat2,
     HandCoins,
@@ -743,9 +748,11 @@ const userInitials =
                   <p class="text-[10px] text-slate-400 mt-0.5">${t.category} • ${t.date}</p>
                 </div>
               </div>
-              <span class="text-xs font-extrabold whitespace-nowrap pl-2 ${isIncome ? 'text-brand-600' : 'text-slate-800'}">
-                ${isIncome ? '+' : '-'} ${formatRupiah(t.amount)}
-              </span>
+              <div class="flex items-center gap-1 pl-2">
+                <span class="text-xs font-extrabold whitespace-nowrap ${isIncome ? 'text-brand-600' : 'text-slate-800'}">${isIncome ? '+' : '-'} ${formatRupiah(t.amount)}</span>
+                <button type="button" data-transaction-action="edit" data-transaction-id="${t.id}" class="grid h-7 w-7 place-items-center rounded-lg text-slate-400 hover:bg-brand-50 hover:text-brand-600" aria-label="Edit transaksi"><i data-lucide="pencil" class="h-3.5 w-3.5"></i></button>
+                <button type="button" data-transaction-action="delete" data-transaction-id="${t.id}" class="grid h-7 w-7 place-items-center rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-500" aria-label="Hapus transaksi"><i data-lucide="trash-2" class="h-3.5 w-3.5"></i></button>
+              </div>
             </div>
           `;
         })
@@ -804,6 +811,7 @@ const userInitials =
   // Kontrol Modal Tambah Transaksi
   function openAddModal(type: TxType = 'expense') {
     setModalType(type);
+    (document.getElementById('transaction-id') as HTMLInputElement).value = '';
     document.getElementById('add-modal')!.classList.remove('hidden');
     document.body.style.overflow = 'hidden';
   }
@@ -856,7 +864,9 @@ const userInitials =
       if (!uploadResponse.ok) return showToast(uploadResult.error || 'Foto gagal diunggah');
       imageUrl = uploadResult.url;
     }
-    const response = await fetch('/api/finance', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'transaction.create', data: { title, amount, type: modalType, category_id: category === 'none' ? null : category, wallet_id: selectedWalletId, image_url: imageUrl } }) });
+    const transactionId = (document.getElementById('transaction-id') as HTMLInputElement).value;
+    const action = transactionId ? 'transaction.update' : 'transaction.create';
+    const response = await fetch('/api/finance', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action, data: { id: transactionId || undefined, title, amount, type: modalType, category_id: category === 'none' ? null : category, wallet_id: selectedWalletId, image_url: imageUrl } }) });
     const result = await response.json();
     if (!response.ok) return showToast(result.error || 'Transaksi gagal disimpan');
     financeData = result.finance;
@@ -871,7 +881,7 @@ const userInitials =
     updateSummary();
     renderTransactions();
     closeAddModal();
-    showToast(modalType === 'income' ? 'Pemasukan dicatat! 💰' : 'Pengeluaran dicatat! ✅');
+    showToast(transactionId ? 'Transaksi berhasil diperbarui' : modalType === 'income' ? 'Pemasukan dicatat! 💰' : 'Pengeluaran dicatat! ✅');
 
     // Segarkan grafik jika tab statistik sedang tampil
     if (!document.getElementById('tab-stats')!.classList.contains('hidden')) {
@@ -1020,6 +1030,28 @@ const userInitials =
     showToast('Perubahan berhasil disimpan');
     await init();
   });
+  document.addEventListener('click', async (event) => {
+    const button = (event.target as HTMLElement).closest<HTMLElement>('[data-transaction-action]');
+    if (!button || !financeData) return;
+    const transaction = financeData.transactions.find((item: any) => item.id === button.dataset.transactionId);
+    if (!transaction) return;
+    if (button.dataset.transactionAction === 'delete') {
+      if (!window.confirm('Hapus transaksi ini?')) return;
+      const response = await fetch('/api/finance', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'transaction.delete', data: { id: transaction.id } }) });
+      const result = await response.json();
+      if (!response.ok) return showToast(result.error || 'Transaksi gagal dihapus');
+      showToast('Transaksi berhasil dihapus');
+      await init();
+      return;
+    }
+    (document.getElementById('transaction-id') as HTMLInputElement).value = transaction.id;
+    setModalType(transaction.type === 'income' ? 'income' : 'expense');
+    (document.getElementById('input-title') as HTMLInputElement).value = transaction.title;
+    (document.getElementById('input-amount') as HTMLInputElement).value = Number(transaction.amount).toLocaleString('id-ID');
+    window.setTimeout(() => { (document.getElementById('input-category') as HTMLSelectElement).value = transaction.category_id || 'none'; }, 0);
+    document.getElementById('add-modal')!.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  });
   document.getElementById('fab-btn')!.addEventListener('click', () => openAddModal('expense'));
 
   document.querySelectorAll<HTMLElement>('[data-open-modal]').forEach((btn) => {
@@ -1096,4 +1128,5 @@ const userInitials =
   } else {
     init();
   }
+  window.addEventListener('nyatet-uang:refresh-data', () => { if (financeData) init(); });
 </script>

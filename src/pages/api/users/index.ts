@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import { fail, guardAdmin, guardSameOrigin, handleApiError, jsonResponse, readJsonBody } from '../../../lib/api';
 import { prisma } from '../../../lib/prisma';
 import { getUserOverviews } from '../../../lib/finance';
+import { triggerRealtime } from '../../../lib/realtime';
 
 export const GET: APIRoute = async ({ locals }) => {
   const guard = guardAdmin(locals.user);
@@ -45,6 +46,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
       data: { full_name: fullName, email, password: passwordHash, level, is_active: active },
       select: { id: true, uuid: true, full_name: true, email: true, level: true, is_active: true, create_at: true },
     });
+    await triggerRealtime('data-updated', { action: 'user.created' });
 
     return jsonResponse(
       {

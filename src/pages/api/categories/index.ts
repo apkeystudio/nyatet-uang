@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { guardAdmin, guardSameOrigin, handleApiError, jsonError, jsonResponse, readJsonBody } from '../../../lib/api';
 import { createCategory, getCategoriesWithStats, getUserFinance } from '../../../lib/finance';
+import { triggerRealtime } from '../../../lib/realtime';
 
 export const GET: APIRoute = async ({ locals }) => {
   const user = locals.user;
@@ -25,6 +26,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
   try {
     const body = await readJsonBody(request);
     await createCategory(body);
+    await triggerRealtime('data-updated', { action: 'category.created' });
     const categories = await getCategoriesWithStats();
     return jsonResponse({ ok: true, categories }, 201);
   } catch (error) {
