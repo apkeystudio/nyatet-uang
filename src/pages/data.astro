@@ -508,7 +508,10 @@ import AdminLayout from '../layouts/AdminLayout.astro';
       date: row.date,
       status: row.status === 'Pending' || row.status === 'Gagal' ? row.status : 'Berhasil',
     }));
-    categorySelect.innerHTML = '<option value="all">Semua Kategori</option>' + result.categoryOptions.map((category: any) => `<option value="${category.id}">${category.name}</option>`).join('');
+    categorySelect.replaceChildren(new Option('Semua Kategori', 'all'));
+    result.categoryOptions.forEach((category: any) => {
+      categorySelect.add(new Option(category.name, String(category.id)));
+    });
     render();
   }
 
