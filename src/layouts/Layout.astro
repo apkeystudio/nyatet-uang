@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import SpeedInsights from '@vercel/speed-insights/astro';
 
 interface Props {
   title?: string;
@@ -30,5 +31,6 @@ const { title = 'DompetHijau - Money Tracker' } = Astro.props;
   </head>
   <body class="font-sans text-slate-800 antialiased flex justify-center min-h-screen">
     <slot />
+    <SpeedInsights />
   </body>
 </html>

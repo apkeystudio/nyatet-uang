@@ -1,5 +1,5 @@
 import { defineConfig } from 'astro/config';
-import node from '@astrojs/node';
+import vercel from '@astrojs/vercel';
 
 // Domain ngrok yang diizinkan mengakses dev/preview server.
 // Tambahkan domain lain (mis. custom domain ngrok) ke array ini bila perlu.
@@ -14,7 +14,7 @@ const allowedHosts = [
 export default defineConfig({
   // SSR: halaman dirender di server agar bisa memeriksa sesi login & level pengguna.
   output: 'server',
-  adapter: node({ mode: 'standalone' }),
+  adapter: vercel({ webAnalytics: { enabled: false } }),
   security: {
     // Proteksi CSRF dilakukan sendiri di endpoint (lihat isSameOriginRequest)
     // agar tetap berfungsi di balik reverse proxy / ngrok.
