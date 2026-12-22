@@ -1,0 +1,91 @@
+/* ===== Admin Panel: komponen khusus (desktop-first, responsif) ===== */
+
+/* Sidebar: tampil tetap di desktop, menjadi drawer di bawah 1024px */
+.admin-sidebar {
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.admin-sidebar-overlay {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.admin-sidebar-overlay.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+@media (max-width: 1023px) {
+  .admin-sidebar {
+    transform: translateX(-100%);
+  }
+  .admin-sidebar.is-open {
+    transform: translateX(0);
+  }
+}
+
+/* Toast notifikasi */
+.admin-toast {
+  transform: translateY(14px);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.22s ease,
+    transform 0.22s ease;
+}
+.admin-toast.is-visible {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+/* Modal masuk halus */
+.admin-modal {
+  animation: adminModalIn 0.22s ease-out;
+}
+.admin-modal-backdrop {
+  animation: adminFadeIn 0.2s ease-out;
+}
+@keyframes adminModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes adminFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Scrollbar tipis untuk area admin */
+.admin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #d7dfda transparent;
+}
+.admin-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.admin-scroll::-webkit-scrollbar-thumb {
+  background: #d7dfda;
+  border-radius: 99px;
+}
+.admin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Sembunyikan spinner input number */
+input[type='number']::-webkit-outer-spin-button,
+input[type='number']::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type='number'] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}

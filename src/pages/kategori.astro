@@ -1,0 +1,558 @@
+---
+import AdminLayout from '../layouts/AdminLayout.astro';
+---
+
+<AdminLayout title="Kategori" active="kategori">
+  <div class="space-y-6">
+    <!-- ===== Judul halaman ===== -->
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Kategori</h1>
+        <p class="mt-1.5 text-sm text-slate-500"></p>
+      </div>
+      <button
+        id="add-category-btn"
+        type="button"
+        data-admin-modal="category-modal"
+        class="hidden inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-brand-600/25 transition hover:bg-brand-700 active:scale-[0.98]"
+      >
+        <i data-lucide="plus" class="h-4 w-4"></i>
+        Tambah Kategori
+      </button>
+    </div>
+
+    <!-- ===== Ringkasan ===== -->
+    <section class="hidden grid grid-cols-3 gap-4 2xl:gap-5 max-md:grid-cols-1">
+      <article class="flex items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-900/[0.03]">
+        <div>
+          <p class="text-xs font-semibold text-slate-500">Total Kategori</p>
+          <p id="stat-total" class="mt-2 text-2xl font-extrabold leading-none tracking-tight text-slate-900">—</p>
+          <p id="stat-active" class="mt-3 text-[11px] font-medium text-slate-400">Memuat...</p>
+        </div>
+        <span class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-600">
+          <i data-lucide="tags" class="h-5 w-5"></i>
+        </span>
+      </article>
+
+      <article class="flex items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-900/[0.03]">
+        <div>
+          <p class="text-xs font-semibold text-slate-500">Kategori Pengeluaran</p>
+          <p id="stat-expense" class="mt-2 text-2xl font-extrabold leading-none tracking-tight text-slate-900">7</p>
+        <p class="mt-3 text-[11px] font-medium text-slate-400">Jenis kategori pengeluaran</p>
+        </div>
+        <span class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-rose-50 text-rose-500">
+          <i data-lucide="arrow-up-right" class="h-5 w-5"></i>
+        </span>
+      </article>
+
+      <article class="flex items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-900/[0.03]">
+        <div>
+          <p class="text-xs font-semibold text-slate-500">Kategori Pemasukan</p>
+          <p id="stat-income" class="mt-2 text-2xl font-extrabold leading-none tracking-tight text-slate-900">3</p>
+        <p class="mt-3 text-[11px] font-medium text-slate-400">Jenis kategori pemasukan</p>
+        </div>
+        <span class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-sky-50 text-sky-600">
+          <i data-lucide="arrow-down-left" class="h-5 w-5"></i>
+        </span>
+      </article>
+    </section>
+
+    <!-- ===== Tabel kategori ===== -->
+    <article class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm shadow-slate-900/[0.03]">
+      <div class="flex flex-wrap items-center justify-between gap-4 px-6 pb-5 pt-6">
+        <div>
+          <h2 class="text-[15px] font-bold text-slate-900">Daftar Kategori</h2>
+          <p class="mt-1 text-xs text-slate-400"></p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <button type="button" onclick="document.getElementById('add-category-btn')?.click()" class="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-3.5 py-2.5 text-xs font-bold text-white"><i data-lucide="plus" class="h-4 w-4"></i>Tambah Kategori</button>
+          <div class="flex items-center gap-1 rounded-xl bg-slate-100 p-1" id="category-tabs">
+            <button type="button" data-type="all" class="rounded-lg bg-white px-3.5 py-1.5 text-[11px] font-bold text-slate-800 shadow-sm transition">
+              Semua
+            </button>
+            <button type="button" data-type="expense" class="rounded-lg px-3.5 py-1.5 text-[11px] font-bold text-slate-400 transition hover:text-slate-600">
+              Pengeluaran
+            </button>
+            <button type="button" data-type="income" class="rounded-lg px-3.5 py-1.5 text-[11px] font-bold text-slate-400 transition hover:text-slate-600">
+              Pemasukan
+            </button>
+          </div>
+
+          <label class="relative flex items-center">
+            <i data-lucide="search" class="pointer-events-none absolute left-3.5 h-4 w-4 text-slate-400"></i>
+            <input
+              id="category-search"
+              type="search"
+              placeholder="Cari kategori..."
+              class="h-10 w-56 rounded-xl border border-slate-200 bg-slate-50/80 pl-10 pr-3 text-xs font-medium text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-100 max-sm:w-full"
+            />
+          </label>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[880px] text-left">
+          <thead>
+            <tr class="border-y border-slate-100 bg-slate-50/60 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <th class="py-3 pl-6 pr-3 font-bold">Kategori</th>
+              <th class="px-3 py-3 font-bold">Tipe</th>
+              <th class="px-3 py-3 font-bold">Status</th>
+              <th class="py-3 pl-3 pr-6 text-right font-bold">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="category-rows" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 px-6 py-4 text-[11px] font-medium text-slate-400">
+        <span id="category-count">Memuat kategori...</span>
+        <span>Perubahan langsung diterapkan</span>
+      </div>
+    </article>
+  </div>
+
+  <!-- ===== Modal kategori ===== -->
+  <div
+    id="category-modal"
+    class="admin-modal-root fixed inset-0 z-[60] hidden items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="category-modal-title"
+  >
+    <div class="admin-modal-backdrop absolute inset-0 bg-slate-900/45 backdrop-blur-[2px]" data-close-admin-modal></div>
+
+    <div class="admin-modal relative max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl shadow-slate-900/20">
+      <div class="flex items-start justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-600">
+            <i data-lucide="tags" class="h-5 w-5"></i>
+          </span>
+          <div>
+            <h2 id="category-modal-title" class="text-base font-bold text-slate-900">Tambah Kategori</h2>
+            <p id="category-modal-subtitle" class="mt-0.5 text-xs text-slate-400">Buat kategori baru untuk pengguna</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          data-close-admin-modal
+          class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-slate-100 text-slate-500 transition hover:bg-slate-200 hover:text-slate-700"
+          aria-label="Tutup modal"
+        >
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+
+      <form id="category-form" class="mt-6 space-y-4">
+        <input type="hidden" id="category-id" />
+
+        <div>
+          <label for="category-name" class="mb-2 block text-xs font-bold text-slate-600">Nama Kategori</label>
+          <input
+            id="category-name"
+            type="text"
+            required
+            data-autofocus
+            placeholder="Contoh: Donasi & Sosial"
+            class="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/60 px-4 text-sm font-medium text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-100"
+          />
+        </div>
+
+        <div class="grid grid-cols-2 gap-4 max-sm:grid-cols-1">
+          <div>
+            <label for="category-type" class="mb-2 block text-xs font-bold text-slate-600">Tipe</label>
+            <select
+              id="category-type"
+              class="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/60 px-4 text-sm font-semibold text-slate-700 outline-none transition focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-100"
+            >
+              <option value="expense">Pengeluaran</option>
+              <option value="income">Pemasukan</option>
+            </select>
+          </div>
+          <div class="col-span-2 max-sm:col-span-1">
+            <p class="mb-2 text-xs font-bold text-slate-600">Ikon</p>
+            <input type="hidden" id="category-icon" value="tag" />
+            <div id="category-icon-picker" class="grid grid-cols-10 gap-2 rounded-xl border border-slate-200 bg-slate-50/60 p-3 max-sm:grid-cols-5">
+              {['utensils', 'car', 'shopping-bag', 'zap', 'heart-pulse', 'graduation-cap', 'banknote', 'gift', 'landmark', 'tag'].map((icon) => (
+                <button type="button" data-icon={icon} title={icon} class="category-icon-option grid h-9 w-9 place-items-center rounded-lg text-slate-500 transition hover:bg-white hover:text-brand-600">
+                  <i data-lucide={icon} class="h-4 w-4"></i>
+                </button>
+              ))}
+            </div>
+          </div>
+          <div class="col-span-2 max-sm:col-span-1">
+            <p class="mb-2 text-xs font-bold text-slate-600">Warna <span id="category-color-value" class="font-medium text-slate-400">#64748b</span></p>
+            <input type="hidden" id="category-color" value="#64748b" />
+            <div id="category-color-picker" class="flex flex-wrap gap-2 rounded-xl border border-slate-200 bg-slate-50/60 p-3">
+              {['#f97316', '#3b82f6', '#8b5cf6', '#f59e0b', '#f43f5e', '#0ea5e9', '#16a34a', '#ec4899', '#14b8a6', '#64748b'].map((color) => (
+                <button type="button" data-color={color} title={color} class="category-color-option h-8 w-8 rounded-full border-2 border-white shadow-sm ring-1 ring-slate-200 transition hover:scale-110" style={`background-color: ${color}`}></button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label for="category-desc" class="mb-2 block text-xs font-bold text-slate-600">Deskripsi</label>
+          <input
+            id="category-desc"
+            type="text"
+            placeholder="Deskripsi singkat kategori (opsional)"
+            class="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/60 px-4 text-sm font-medium text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-100"
+          />
+        </div>
+
+        <div>
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button
+            type="button"
+            data-close-admin-modal
+            class="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-xs font-bold text-slate-600 transition hover:bg-slate-50"
+          >
+            Batal
+          </button>
+          <button
+            id="category-submit"
+            type="submit"
+            class="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 text-xs font-bold text-white shadow-lg shadow-brand-600/25 transition hover:bg-brand-700 active:scale-[0.98]"
+          >
+            <i data-lucide="check" class="h-4 w-4"></i>
+            <span id="category-submit-label">Simpan Kategori</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</AdminLayout>
+
+<script>
+  import { closeAdminModal, openAdminModal, refreshIcons, showToast } from '../scripts/admin-ui';
+
+  type CategoryType = 'income' | 'expense';
+  type CategoryStyleKey =
+    | 'food'
+    | 'transport'
+    | 'shopping'
+    | 'bill'
+    | 'health'
+    | 'education'
+    | 'salary'
+    | 'gift'
+    | 'invest'
+    | 'other';
+
+  interface Category {
+    id: string;
+    name: string;
+    desc: string;
+    type: CategoryType;
+    style: CategoryStyleKey;
+    icon: string;
+    color: string;
+    transactions: number;
+    amount: number;
+    budget: number;
+    active: boolean;
+  }
+
+  const categoryStyles: Record<CategoryStyleKey, { icon: string; bg: string; text: string }> = {
+    food: { icon: 'utensils', bg: 'bg-orange-50', text: 'text-orange-500' },
+    transport: { icon: 'car', bg: 'bg-blue-50', text: 'text-blue-500' },
+    shopping: { icon: 'shopping-bag', bg: 'bg-purple-50', text: 'text-purple-500' },
+    bill: { icon: 'zap', bg: 'bg-amber-50', text: 'text-amber-500' },
+    health: { icon: 'heart-pulse', bg: 'bg-rose-50', text: 'text-rose-500' },
+    education: { icon: 'graduation-cap', bg: 'bg-sky-50', text: 'text-sky-500' },
+    salary: { icon: 'banknote', bg: 'bg-brand-50', text: 'text-brand-600' },
+    gift: { icon: 'gift', bg: 'bg-pink-50', text: 'text-pink-500' },
+    invest: { icon: 'landmark', bg: 'bg-teal-50', text: 'text-teal-600' },
+    other: { icon: 'tag', bg: 'bg-slate-100', text: 'text-slate-500' },
+  };
+
+  let categories: Category[] = [];
+
+  let activeType: 'all' | CategoryType = 'all';
+  let searchQuery = '';
+
+  const tbody = document.getElementById('category-rows')!;
+  const modal = document.getElementById('category-modal')!;
+  const form = document.getElementById('category-form') as HTMLFormElement;
+  const nameInput = document.getElementById('category-name') as HTMLInputElement;
+  const typeInput = document.getElementById('category-type') as HTMLSelectElement;
+  const iconInput = document.getElementById('category-icon') as HTMLSelectElement;
+  const colorInput = document.getElementById('category-color') as HTMLSelectElement;
+  const descInput = document.getElementById('category-desc') as HTMLInputElement;
+  const idInput = document.getElementById('category-id') as HTMLInputElement;
+  const modalTitle = document.getElementById('category-modal-title')!;
+  const modalSubtitle = document.getElementById('category-modal-subtitle')!;
+  const submitLabel = document.getElementById('category-submit-label')!;
+  const iconPicker = document.getElementById('category-icon-picker')!;
+  const colorPicker = document.getElementById('category-color-picker')!;
+  const colorValue = document.getElementById('category-color-value')!;
+
+  function selectIcon(icon: string) {
+    iconInput.value = icon;
+    iconPicker.querySelectorAll<HTMLElement>('[data-icon]').forEach((button) => {
+      const selected = button.dataset.icon === icon;
+      button.classList.toggle('bg-brand-100', selected);
+      button.classList.toggle('text-brand-700', selected);
+      button.classList.toggle('ring-2', selected);
+      button.classList.toggle('ring-brand-500', selected);
+    });
+  }
+
+  function selectColor(color: string) {
+    colorInput.value = color;
+    colorValue.textContent = color;
+    colorPicker.querySelectorAll<HTMLElement>('[data-color]').forEach((button) => {
+      const selected = button.dataset.color === color;
+      button.classList.toggle('ring-2', selected);
+      button.classList.toggle('ring-brand-600', selected);
+    });
+  }
+
+  iconPicker.addEventListener('click', (event) => {
+    const button = (event.target as HTMLElement).closest<HTMLElement>('[data-icon]');
+    if (button?.dataset.icon) selectIcon(button.dataset.icon);
+  });
+  colorPicker.addEventListener('click', (event) => {
+    const button = (event.target as HTMLElement).closest<HTMLElement>('[data-color]');
+    if (button?.dataset.color) selectColor(button.dataset.color);
+  });
+
+  const escapeHTML = (value: string) =>
+    value.replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char] || char);
+
+  function render() {
+    const query = searchQuery.toLowerCase();
+    const filtered = categories.filter((category) => {
+      const matchesType = activeType === 'all' || category.type === activeType;
+      const matchesQuery = `${category.name} ${category.desc}`.toLowerCase().includes(query);
+      return matchesType && matchesQuery;
+    });
+
+    if (!filtered.length) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="4" class="px-6 py-16 text-center">
+            <span class="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-slate-100 text-slate-400"><i data-lucide="inbox" class="h-5 w-5"></i></span>
+            <p class="mt-3 text-sm font-bold text-slate-700">Kategori tidak ditemukan</p>
+            <p class="mt-1 text-xs text-slate-400">Coba kata kunci lain atau tambahkan kategori baru.</p>
+          </td>
+        </tr>
+      `;
+    } else {
+      tbody.innerHTML = filtered
+        .map((category) => {
+          const style = categoryStyles[category.style] || categoryStyles.other;
+          const isIncome = category.type === 'income';
+          return `
+            <tr class="transition hover:bg-slate-50/60">
+              <td class="py-3.5 pl-6 pr-3">
+                <div class="flex items-center gap-3">
+                  <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl ${style.bg} ${style.text}">
+                    <i data-lucide="${category.icon || style.icon}" style="color: ${category.color || ''}" class="h-[18px] w-[18px]"></i>
+                  </span>
+                  <div class="min-w-0">
+                    <p class="truncate text-xs font-bold text-slate-800">${escapeHTML(category.name)}</p>
+                    <p class="mt-0.5 truncate text-[10px] text-slate-400">${escapeHTML(category.desc || 'Tanpa deskripsi')}</p>
+                  </div>
+                </div>
+              </td>
+              <td class="px-3 py-3.5">
+                <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold ${
+                  isIncome ? 'bg-brand-50 text-brand-700' : 'bg-rose-50 text-rose-600'
+                }">
+                  <span class="h-1.5 w-1.5 rounded-full ${isIncome ? 'bg-brand-500' : 'bg-rose-400'}"></span>
+                  ${isIncome ? 'Pemasukan' : 'Pengeluaran'}
+                </span>
+              </td>
+              <td class="px-3 py-3.5">
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked="${category.active}"
+                  aria-label="Ubah status ${escapeHTML(category.name)}"
+                  data-action="toggle"
+                  data-id="${category.id}"
+                  class="relative h-6 w-11 rounded-full transition ${category.active ? 'bg-brand-600' : 'bg-slate-200'}"
+                >
+                  <span class="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-all ${category.active ? 'left-[22px]' : 'left-0.5'}"></span>
+                </button>
+              </td>
+              <td class="py-3.5 pl-3 pr-6">
+                <div class="flex items-center justify-end gap-1.5">
+                  <button
+                    type="button"
+                    data-action="edit"
+                    data-id="${category.id}"
+                    title="Edit kategori"
+                    aria-label="Edit ${escapeHTML(category.name)}"
+                    class="grid h-8 w-8 place-items-center rounded-lg text-slate-400 transition hover:bg-brand-50 hover:text-brand-600"
+                  >
+                    <i data-lucide="pencil" class="h-4 w-4"></i>
+                  </button>
+                  <button
+                    type="button"
+                    data-action="delete"
+                    data-id="${category.id}"
+                    title="Hapus kategori"
+                    aria-label="Hapus ${escapeHTML(category.name)}"
+                    class="grid h-8 w-8 place-items-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-500"
+                  >
+                    <i data-lucide="trash-2" class="h-4 w-4"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    // Ringkasan
+    document.getElementById('stat-total')!.textContent = String(categories.length);
+    document.getElementById('stat-active')!.textContent = `${categories.filter((c) => c.active).length} kategori aktif`;
+    document.getElementById('stat-expense')!.textContent = String(categories.filter((c) => c.type === 'expense').length);
+    document.getElementById('stat-income')!.textContent = String(categories.filter((c) => c.type === 'income').length);
+    document.getElementById('category-count')!.textContent = `Menampilkan ${filtered.length} dari ${categories.length} kategori`;
+
+    refreshIcons();
+  }
+
+  // ===== Modal: tambah / edit =====
+  function prepareAddForm() {
+    form.reset();
+    idInput.value = '';
+    selectIcon('tag');
+    selectColor('#64748b');
+    modalTitle.textContent = 'Tambah Kategori';
+    modalSubtitle.textContent = 'Buat kategori baru untuk pengguna';
+    submitLabel.textContent = 'Simpan Kategori';
+  }
+
+  function openEditForm(id: string) {
+    const category = categories.find((item) => item.id === id);
+    if (!category) return;
+    idInput.value = String(category.id);
+    nameInput.value = category.name;
+    typeInput.value = category.type;
+    iconInput.value = category.icon || categoryStyles[category.style]?.icon || 'tag';
+    colorInput.value = category.color || '#64748b';
+    selectIcon(iconInput.value);
+    selectColor(colorInput.value);
+    descInput.value = category.desc;
+    modalTitle.textContent = 'Edit Kategori';
+    modalSubtitle.textContent = 'Perbarui informasi kategori';
+    submitLabel.textContent = 'Simpan Perubahan';
+    openAdminModal('category-modal');
+  }
+
+  document.getElementById('add-category-btn')?.addEventListener('click', prepareAddForm);
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const name = nameInput.value.trim();
+    if (!name) return;
+
+    const type = typeInput.value as CategoryType;
+    const payload = {
+      name,
+      desc: descInput.value.trim(),
+      type,
+      icon: iconInput.value,
+      color: colorInput.value,
+    };
+
+    try {
+      const categoryId = idInput.value;
+      const response = await fetch(categoryId ? `/api/categories/${encodeURIComponent(categoryId)}` : '/api/categories', {
+        method: categoryId ? 'PATCH' : 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        showToast(result.error || 'Kategori gagal disimpan');
+        return;
+      }
+      categories = result.categories;
+      showToast(categoryId ? `Kategori "${name}" berhasil diperbarui` : `Kategori "${name}" berhasil ditambahkan`);
+    } catch {
+      showToast('Tidak dapat terhubung ke server. Perubahan belum disimpan.');
+      return;
+    }
+
+    closeAdminModal(modal);
+    render();
+  });
+
+  // ===== Aksi di tabel (event delegation) =====
+  tbody.addEventListener('click', async (event) => {
+    const button = (event.target as HTMLElement).closest<HTMLElement>('[data-action]');
+    if (!button) return;
+    const id = button.dataset.id || '';
+    const category = categories.find((item) => item.id === id);
+    if (!category) return;
+
+    if (button.dataset.action === 'toggle') {
+      const response = await fetch(`/api/categories/${id}`, {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ active: !category.active }),
+      });
+      const result = await response.json();
+      if (!response.ok) return showToast(result.error || 'Status kategori gagal diubah');
+      categories = result.categories;
+      const updated = categories.find((item) => item.id === id);
+      render();
+      showToast(`Kategori "${category.name}" ${updated?.active ? 'diaktifkan' : 'dinonaktifkan'}`);
+    }
+
+    if (button.dataset.action === 'edit') {
+      openEditForm(id);
+    }
+
+    if (button.dataset.action === 'delete') {
+      const confirmed = window.confirm(`Hapus kategori "${category.name}"? Tindakan ini tidak dapat dibatalkan.`);
+      if (!confirmed) return;
+      const response = await fetch(`/api/categories/${id}`, { method: 'DELETE' });
+      const result = await response.json();
+      if (!response.ok) return showToast(result.error || 'Kategori gagal dihapus');
+      categories = result.categories;
+      render();
+      showToast(`Kategori "${category.name}" dihapus`);
+    }
+  });
+
+  // ===== Filter tipe & pencarian =====
+  const tabContainer = document.getElementById('category-tabs')!;
+  const activeTabClass = 'rounded-lg bg-white px-3.5 py-1.5 text-[11px] font-bold text-slate-800 shadow-sm transition';
+  const idleTabClass = 'rounded-lg px-3.5 py-1.5 text-[11px] font-bold text-slate-400 transition hover:text-slate-600';
+
+  tabContainer.querySelectorAll<HTMLButtonElement>('[data-type]').forEach((button) => {
+    button.addEventListener('click', () => {
+      activeType = (button.dataset.type as 'all' | CategoryType) || 'all';
+      tabContainer.querySelectorAll<HTMLButtonElement>('[data-type]').forEach((tab) => {
+        tab.className = tab === button ? activeTabClass : idleTabClass;
+      });
+      render();
+    });
+  });
+
+  (document.getElementById('category-search') as HTMLInputElement).addEventListener('input', (event) => {
+    searchQuery = (event.target as HTMLInputElement).value.trim();
+    render();
+  });
+
+  async function loadCategories() {
+    const response = await fetch('/api/categories');
+    const result = await response.json();
+    if (!response.ok) {
+      showToast(result.error || 'Kategori gagal dimuat');
+      return;
+    }
+    categories = result.categories;
+    render();
+  }
+
+  loadCategories();
+</script>

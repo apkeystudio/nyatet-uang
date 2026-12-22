@@ -1,0 +1,90 @@
+import type { APIRoute } from 'astro';
+import bcrypt from 'bcryptjs';
+import { fail, guardSameOrigin, handleApiError, jsonError, jsonResponse, readJsonBody } from '../../lib/api';
+import { verifyPassword } from '../../lib/auth';
+import { getUserSettings, saveUserSettings } from '../../lib/finance';
+import { prisma } from '../../lib/prisma';
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export const GET: APIRoute = async ({ locals }) => {
+  if (!locals.user) return jsonError('Unauthorized', 401);
+  try {
+    const [settings, account] = await Promise.all([
+      getUserSettings(locals.user.id),
+      prisma.user.findUnique({ where: { id: locals.user.id }, select: { full_name: true, email: true, level: true } }),
+    ]);
+    return jsonResponse({ ok: true, settings, account });
+  } catch (error) { return handleApiError(error, 'settings.get'); }
+};
+
+export const PUT: APIRoute = async ({ request, locals }) => {
+  const current = locals.user;
+  if (!current) return jsonError('Unauthorized', 401);
+
+  const guard = guardSameOrigin(request);
+  if (guard) return guard;
+
+  try {
+    const body = await readJsonBody(request);
+
+    const fullName = String(body.full_name ?? '').trim().slice(0, 120);
+    const email = String(body.email ?? '').trim().toLowerCase().slice(0, 191);
+    if (!fullName) fail('Nama lengkap wajib diisi.');
+    if (!EMAIL_PATTERN.test(email)) fail('Format email tidak valid.');
+
+    const duplicate = await prisma.user.findFirst({
+      where: { email: { equals: email, mode: 'insensitive' }, NOT: { id: current.id } },
+      select: { id: true },
+    });
+    if (duplicate) fail('Email sudah digunakan akun lain.');
+
+    const data: { full_name: string; email: string; password?: string } = { full_name: fullName, email };
+    let passwordChanged = false;
+
+    const newPassword = String(body.new_password ?? '');
+    if (newPassword) {
+      const currentPassword = String(body.current_password ?? '');
+      if (!currentPassword) fail('Masukkan kata sandi saat ini untuk mengganti kata sandi.');
+      if (newPassword.length < 8) fail('Kata sandi baru minimal 8 karakter.');
+      if (newPassword !== String(body.confirm_password ?? '')) fail('Konfirmasi kata sandi baru tidak cocok.');
+
+      const dbUser = await prisma.user.findUnique({ where: { id: current.id }, select: { password: true } });
+      if (!dbUser) fail('Akun tidak ditemukan.', 404);
+      const valid = await verifyPassword(currentPassword, dbUser.password);
+      if (!valid) fail('Kata sandi saat ini salah.');
+
+      data.password = await bcrypt.hash(newPassword, 10);
+      passwordChanged = true;
+    }
+
+    const updated = await prisma.user.update({
+      where: { id: current.id },
+      data,
+      select: { id: true, full_name: true, email: true, level: true },
+    });
+
+    const settings = await saveUserSettings(current.id, {
+      app_name: body.app_name,
+      currency: body.currency,
+      language: body.language,
+      timezone: body.timezone,
+      date_format: body.date_format,
+      week_start: body.week_start,
+      phone: body.phone,
+      notif_weekly_report: body.notif_weekly_report,
+      notif_suspicious_tx: body.notif_suspicious_tx,
+      notif_backup_reminder: body.notif_backup_reminder,
+      notif_product_updates: body.notif_product_updates,
+    });
+
+    return jsonResponse({
+      ok: true,
+      password_changed: passwordChanged,
+      user: { id: updated.id, full_name: updated.full_name, email: updated.email, level: updated.level },
+      settings,
+    });
+  } catch (error) {
+    return handleApiError(error, 'settings.put');
+  }
+};

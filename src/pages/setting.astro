@@ -1,0 +1,346 @@
+---
+import AdminLayout from '../layouts/AdminLayout.astro';
+
+const inputClass =
+  'h-11 w-full rounded-xl border border-slate-200 bg-slate-50/60 px-4 text-sm font-medium text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-100';
+const selectClass =
+  'h-11 w-full rounded-xl border border-slate-200 bg-slate-50/60 px-4 text-sm font-semibold text-slate-700 outline-none transition focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-100';
+const labelClass = 'mb-2 block text-xs font-bold text-slate-600';
+const cardClass = 'rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm shadow-slate-900/[0.03]';
+const toggleTrackClass =
+  "relative h-6 w-11 rounded-full bg-slate-200 transition after:absolute after:left-[3px] after:top-[3px] after:h-[18px] after:w-[18px] after:rounded-full after:bg-white after:shadow-sm after:transition-all after:content-[''] peer-checked:bg-brand-600 peer-checked:after:translate-x-5 peer-focus-visible:ring-4 peer-focus-visible:ring-brand-100";
+
+// Profil admin yang sedang login.
+const user = Astro.locals.user;
+const adminName = user?.full_name ?? 'Admin';
+const adminEmail = user?.email ?? '-';
+const adminRole = user?.level ?? 'Admin';
+const adminInitials =
+  adminName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? '')
+    .join('') || 'AD';
+---
+
+<AdminLayout title="Pengaturan" active="setting">
+  <div class="space-y-6">
+    <!-- ===== Judul halaman ===== -->
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Pengaturan</h1>
+        <p class="mt-1.5 text-sm text-slate-500">Atur profil admin, identitas aplikasi, notifikasi, dan keamanan akun.</p>
+      </div>
+      <button
+        type="submit"
+        form="settings-form"
+        class="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-brand-600/25 transition hover:bg-brand-700 active:scale-[0.98]"
+      >
+        <i data-lucide="save" class="h-4 w-4"></i>
+        Simpan Perubahan
+      </button>
+    </div>
+
+    <form id="settings-form" class="grid grid-cols-12 gap-6" novalidate>
+      <!-- ===== Kolom kiri ===== -->
+      <div class="col-span-8 space-y-6 max-xl:col-span-12">
+        <!-- Profil admin -->
+        <section class={cardClass}>
+          <div class="mb-6 flex items-center gap-3">
+            <span class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-600">
+              <i data-lucide="user-round" class="h-5 w-5"></i>
+            </span>
+            <div>
+              <h2 class="text-[15px] font-bold text-slate-900">Profil Admin</h2>
+              <p class="mt-0.5 text-xs text-slate-400">Informasi akun yang digunakan untuk masuk ke admin panel</p>
+            </div>
+          </div>
+
+          <div class="mb-6 flex flex-wrap items-center gap-4 rounded-2xl border border-brand-100 bg-brand-50/60 p-4">
+            <span class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-brand-200 bg-brand-100 text-base font-extrabold text-brand-700">
+              {adminInitials}
+            </span>
+            <div class="min-w-0">
+              <p class="truncate text-sm font-bold text-slate-800">{adminName}</p>
+              <p class="mt-0.5 truncate text-xs text-slate-500">{adminEmail}</p>
+            </div>
+            <span class="ml-auto inline-flex items-center gap-1.5 rounded-full bg-brand-600 px-3 py-1.5 text-[10px] font-bold text-white">
+              <i data-lucide="shield-check" class="h-3.5 w-3.5"></i> {adminRole}
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 max-md:grid-cols-1">
+            <div>
+              <label for="setting-name" class={labelClass}>Nama Lengkap</label>
+              <input id="setting-name" name="name" type="text" value={adminName} class={inputClass} />
+            </div>
+            <div>
+              <label for="setting-email" class={labelClass}>Email</label>
+              <input id="setting-email" name="email" type="email" value={adminEmail} class={inputClass} />
+            </div>
+            <div>
+              <label for="setting-phone" class={labelClass}>Nomor Telepon</label>
+              <input id="setting-phone" name="phone" type="tel" value="" placeholder="Nomor telepon" class={inputClass} />
+            </div>
+            <div>
+              <label for="setting-role" class={labelClass}>Peran</label>
+              <select id="setting-role" name="role" disabled class={`${selectClass} cursor-not-allowed bg-slate-100 text-slate-400`}>
+                <option selected>{adminRole}</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- Informasi aplikasi -->
+        <section class={cardClass}>
+          <div class="mb-6 flex items-center gap-3">
+            <span class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-sky-50 text-sky-600">
+              <i data-lucide="building-2" class="h-5 w-5"></i>
+            </span>
+            <div>
+              <h2 class="text-[15px] font-bold text-slate-900">Informasi Aplikasi</h2>
+              <p class="mt-0.5 text-xs text-slate-400">Identitas dan preferensi regional aplikasi DompetHijau</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 max-md:grid-cols-1">
+            <div>
+              <label for="setting-app-name" class={labelClass}>Nama Aplikasi</label>
+              <input id="setting-app-name" name="appName" type="text" value="" placeholder="Memuat..." class={inputClass} />
+            </div>
+            <div>
+              <label for="setting-currency" class={labelClass}>Mata Uang</label>
+              <select id="setting-currency" name="currency" class={selectClass}>
+                <option value="IDR" selected>IDR — Rupiah Indonesia</option>
+                <option value="USD">USD — Dolar Amerika</option>
+                <option value="SGD">SGD — Dolar Singapura</option>
+              </select>
+            </div>
+            <div>
+              <label for="setting-language" class={labelClass}>Bahasa</label>
+              <select id="setting-language" name="language" class={selectClass}>
+                <option value="id" selected>Bahasa Indonesia</option>
+                <option value="en">English</option>
+              </select>
+            </div>
+            <div>
+              <label for="setting-timezone" class={labelClass}>Zona Waktu</label>
+              <select id="setting-timezone" name="timezone" class={selectClass}>
+                <option value="Asia/Jakarta" selected>WIB — Asia/Jakarta</option>
+                <option value="Asia/Makassar">WITA — Asia/Makassar</option>
+                <option value="Asia/Jayapura">WIT — Asia/Jayapura</option>
+              </select>
+            </div>
+            <div>
+              <label for="setting-date-format" class={labelClass}>Format Tanggal</label>
+              <select id="setting-date-format" name="dateFormat" class={selectClass}>
+                <option value="DD/MM/YYYY" selected>DD/MM/YYYY</option>
+                <option value="MM/DD/YYYY">MM/DD/YYYY</option>
+                <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+              </select>
+            </div>
+            <div>
+              <label for="setting-week-start" class={labelClass}>Awal Minggu</label>
+              <select id="setting-week-start" name="weekStart" class={selectClass}>
+                <option value="monday" selected>Senin</option>
+                <option value="sunday">Minggu</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- Keamanan -->
+        <section class={cardClass}>
+          <div class="mb-6 flex items-center gap-3">
+            <span class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-amber-50 text-amber-600">
+              <i data-lucide="shield-check" class="h-5 w-5"></i>
+            </span>
+            <div>
+              <h2 class="text-[15px] font-bold text-slate-900">Keamanan</h2>
+              <p class="mt-0.5 text-xs text-slate-400">Perbarui kata sandi secara berkala untuk menjaga akun tetap aman</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-4 max-lg:grid-cols-1">
+            <div>
+              <label for="setting-current-password" class={labelClass}>Kata Sandi Saat Ini</label>
+              <input
+                id="setting-current-password"
+                name="currentPassword"
+                type="password"
+                autocomplete="current-password"
+                placeholder="••••••••"
+                class={inputClass}
+              />
+            </div>
+            <div>
+              <label for="setting-new-password" class={labelClass}>Kata Sandi Baru</label>
+              <input
+                id="setting-new-password"
+                name="newPassword"
+                type="password"
+                autocomplete="new-password"
+                placeholder="Minimal 8 karakter"
+                class={inputClass}
+              />
+            </div>
+            <div>
+              <label for="setting-confirm-password" class={labelClass}>Konfirmasi Kata Sandi Baru</label>
+              <input
+                id="setting-confirm-password"
+                name="confirmPassword"
+                type="password"
+                autocomplete="new-password"
+                placeholder="Ulangi kata sandi baru"
+                class={inputClass}
+              />
+            </div>
+          </div>
+          <p class="mt-4 flex items-start gap-2 text-[11px] font-medium leading-relaxed text-slate-400">
+            <i data-lucide="lock-keyhole" class="mt-0.5 h-3.5 w-3.5 shrink-0"></i>
+            Kosongkan kolom kata sandi jika tidak ingin mengubahnya. Gunakan minimal 8 karakter dengan kombinasi huruf, angka, dan simbol.
+          </p>
+        </section>
+      </div>
+
+      <!-- ===== Kolom kanan ===== -->
+      <div class="col-span-4 space-y-6 max-xl:col-span-12">
+        <!-- Notifikasi -->
+        <section class={cardClass}>
+          <div class="mb-5 flex items-center gap-3">
+            <span class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-violet-50 text-violet-600">
+              <i data-lucide="bell-ring" class="h-5 w-5"></i>
+            </span>
+            <div>
+              <h2 class="text-[15px] font-bold text-slate-900">Notifikasi</h2>
+              <p class="mt-0.5 text-xs text-slate-400">Pilih pemberitahuan yang ingin diterima</p>
+            </div>
+          </div>
+
+          <div class="divide-y divide-slate-100">
+            <div class="flex items-start justify-between gap-4 py-4 first:pt-0">
+              <div>
+                <p class="text-xs font-bold text-slate-700">Laporan mingguan</p>
+                <p class="mt-1 text-[11px] leading-relaxed text-slate-400">Ringkasan performa keuangan setiap hari Senin</p>
+              </div>
+              <label class="relative mt-0.5 inline-flex shrink-0 cursor-pointer items-center">
+                <input type="checkbox" name="weeklyReport" class="peer sr-only" checked />
+                <span class={toggleTrackClass}></span>
+              </label>
+            </div>
+
+            <div class="flex items-start justify-between gap-4 py-4">
+              <div>
+                <p class="text-xs font-bold text-slate-700">Transaksi mencurigakan</p>
+                <p class="mt-1 text-[11px] leading-relaxed text-slate-400">Peringatan saat terdeteksi aktivitas tidak biasa</p>
+              </div>
+              <label class="relative mt-0.5 inline-flex shrink-0 cursor-pointer items-center">
+                <input type="checkbox" name="suspiciousTx" class="peer sr-only" checked />
+                <span class={toggleTrackClass}></span>
+              </label>
+            </div>
+
+            <div class="flex items-start justify-between gap-4 py-4">
+              <div>
+                <p class="text-xs font-bold text-slate-700">Pengingat backup data</p>
+                <p class="mt-1 text-[11px] leading-relaxed text-slate-400">Notifikasi jika backup belum dilakukan</p>
+              </div>
+              <label class="relative mt-0.5 inline-flex shrink-0 cursor-pointer items-center">
+                <input type="checkbox" name="backupReminder" class="peer sr-only" checked />
+                <span class={toggleTrackClass}></span>
+              </label>
+            </div>
+
+            <div class="flex items-start justify-between gap-4 pb-0 pt-4">
+              <div>
+                <p class="text-xs font-bold text-slate-700">Info fitur baru</p>
+                <p class="mt-1 text-[11px] leading-relaxed text-slate-400">Kabar pembaruan dan fitur terbaru DompetHijau</p>
+              </div>
+              <label class="relative mt-0.5 inline-flex shrink-0 cursor-pointer items-center">
+                <input type="checkbox" name="productUpdates" class="peer sr-only" />
+                <span class={toggleTrackClass}></span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- Status sistem -->
+        <section class={cardClass}>
+          <div class="mb-5 flex items-center gap-3">
+            <span class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-600">
+              <i data-lucide="server" class="h-5 w-5"></i>
+            </span>
+            <div>
+              <h2 class="text-[15px] font-bold text-slate-900">Status Sistem</h2>
+              <p class="mt-0.5 text-xs text-slate-400">Informasi operasional admin panel</p>
+            </div>
+          </div>
+
+          <dl class="space-y-4 text-xs">
+            <div class="flex items-center justify-between gap-4">
+              <dt class="font-medium text-slate-400">Versi aplikasi</dt>
+              <dd class="font-bold text-slate-700">v1.0.0</dd>
+            </div>
+            <div class="flex items-center justify-between gap-4">
+              <dt class="font-medium text-slate-400">Terakhir backup</dt>
+              <dd class="font-bold text-slate-700">22 Des 2026, 08:00</dd>
+            </div>
+            <div class="flex items-center justify-between gap-4">
+              <dt class="font-medium text-slate-400">Status server</dt>
+              <dd class="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-2.5 py-1 text-[10px] font-bold text-brand-700">
+                <span class="h-1.5 w-1.5 rounded-full bg-brand-500"></span> Operasional
+              </dd>
+            </div>
+          </dl>
+
+          <div class="mt-5 border-t border-slate-100 pt-5">
+            <div class="mb-2 flex items-center justify-between gap-4 text-[11px] font-bold">
+              <span class="text-slate-500">Penggunaan penyimpanan</span>
+              <span class="text-slate-700">4,2 GB <span class="font-medium text-slate-400">/ 6 GB</span></span>
+            </div>
+            <div class="h-2 overflow-hidden rounded-full bg-slate-100">
+              <div class="h-full rounded-full bg-brand-500" style="width: 70%"></div>
+            </div>
+            <p class="mt-2 text-[11px] font-medium text-slate-400">70% terpakai · per 22 Desember 2026</p>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+</AdminLayout>
+
+<script>
+  import { showToast } from '../scripts/admin-ui';
+
+  // Tombol simpan di heading terhubung ke form lewat atribut form="settings-form".
+  const form = document.getElementById('settings-form') as HTMLFormElement | null;
+
+  async function loadSettings() {
+    const response = await fetch('/api/settings');
+    const result = await response.json();
+    if (!response.ok) return showToast(result.error || 'Pengaturan gagal dimuat');
+    const account = result.account;
+    const settings = result.settings;
+    (document.getElementById('setting-name') as HTMLInputElement).value = account.full_name;
+    (document.getElementById('setting-email') as HTMLInputElement).value = account.email;
+    (document.getElementById('setting-phone') as HTMLInputElement).value = settings.phone || '';
+    (document.getElementById('setting-app-name') as HTMLInputElement).value = settings.app_name;
+    for (const [id, value] of [['setting-currency', settings.currency], ['setting-language', settings.language], ['setting-timezone', settings.timezone], ['setting-date-format', settings.date_format], ['setting-week-start', settings.week_start]]) (document.getElementById(id) as HTMLSelectElement).value = value;
+    const checks = [['notif_weekly_report', 'weeklyReport'], ['notif_suspicious_tx', 'suspiciousTx'], ['notif_backup_reminder', 'backupReminder'], ['notif_product_updates', 'productUpdates']];
+    for (const [key, name] of checks) (form?.elements.namedItem(name) as HTMLInputElement).checked = settings[key];
+  }
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    const nameInput = document.getElementById('setting-name') as HTMLInputElement | null;
+    const emailInput = document.getElementById('setting-email') as HTMLInputElement | null;
+    const data = new FormData(form);
+    const response = await fetch('/api/settings', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ full_name: nameInput?.value, email: emailInput?.value, phone: data.get('phone'), app_name: data.get('appName'), currency: data.get('currency'), language: data.get('language'), timezone: data.get('timezone'), date_format: data.get('dateFormat'), week_start: data.get('weekStart'), current_password: data.get('currentPassword'), new_password: data.get('newPassword'), confirm_password: data.get('confirmPassword'), notif_weekly_report: data.has('weeklyReport'), notif_suspicious_tx: data.has('suspiciousTx'), notif_backup_reminder: data.has('backupReminder'), notif_product_updates: data.has('productUpdates') }) });
+    const result = await response.json();
+    showToast(response.ok ? 'Pengaturan berhasil disimpan' : result.error || 'Pengaturan gagal disimpan');
+  });
+
+  loadSettings();
+</script>
