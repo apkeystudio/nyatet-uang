@@ -33,12 +33,6 @@ const userInitials =
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
-        <div
-          class="flex items-center gap-1.5 shrink-0 rounded-full bg-brand-50 border border-brand-100 px-3 py-1.5 text-brand-700"
-        >
-          <i data-lucide="leaf" class="w-3.5 h-3.5"></i>
-          <span class="text-[11px] font-bold">DompetHijau</span>
-        </div>
         <form method="POST" action="/api/auth/logout" class="shrink-0">
           <button
             type="submit"
@@ -252,6 +246,22 @@ const userInitials =
 
       <!-- ---------- TAB 3: ANGGARAN & DOMPET (BUDGET) ---------- -->
       <section id="tab-budget" class="hidden space-y-6 animate-fade-in">
+        <div class="rounded-3xl border border-slate-100 bg-white p-4 shadow-soft">
+          <h2 class="mb-3 text-sm font-bold text-slate-800">Menu Keuangan</h2>
+          <div class="grid grid-cols-4 gap-3">
+            {[
+              ['shopping-bag', 'Catatan Belanja', 'expense'],
+              ['trending-up', 'Investasi', 'investment'],
+              ['repeat-2', 'Transaksi Rutin', 'routine'],
+              ['hand-coins', 'Piutang', 'receivable'],
+            ].map(([icon, label, action]) => (
+              <button type="button" data-feature={action} class="flex min-w-0 flex-col items-center gap-1.5 rounded-2xl border border-slate-100 bg-slate-50 p-3 text-center transition active:scale-95 hover:border-brand-200 hover:bg-brand-50">
+                <span class="grid h-10 w-10 place-items-center rounded-xl bg-white text-brand-600 shadow-sm"><i data-lucide={icon} class="h-4 w-4"></i></span>
+                <span class="text-[10px] font-bold leading-tight text-slate-600">{label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
         <div class="flex items-center justify-between">
           <h2 class="text-lg font-bold text-slate-800">Dompet & Anggaran</h2>
           <button
@@ -533,6 +543,11 @@ const userInitials =
             </select>
           </div>
 
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1.5" for="input-attachment">Foto Catatan <span class="font-medium text-slate-400">(opsional)</span></label>
+            <input id="input-attachment" type="file" accept="image/*" class="block w-full rounded-2xl border border-slate-200 bg-slate-50 px-3 py-3 text-xs text-slate-500 file:mr-3 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:text-xs file:font-bold file:text-brand-700" />
+          </div>
+
           <!-- Tombol Simpan -->
           <button
             type="submit"
@@ -547,7 +562,7 @@ const userInitials =
     <!-- ================= TOAST NOTIFICATION ================= -->
     <div
       id="toast"
-      class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-slate-800 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-xl flex items-center gap-2 whitespace-nowrap animate-fade-in"
+      class="fixed left-1/2 top-3 z-50 flex max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-5 scale-75 items-center gap-2 rounded-[2rem] bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white opacity-0 shadow-2xl whitespace-nowrap transition-all duration-300"
     >
       <i data-lucide="check-circle" class="w-4 h-4 text-brand-400"></i>
       <span id="toast-msg">Berhasil disimpan</span>
@@ -559,7 +574,6 @@ const userInitials =
   import Chart from 'chart.js/auto';
   import {
     createIcons,
-    Leaf,
     Eye,
     EyeOff,
     ArrowDownLeft,
@@ -584,10 +598,12 @@ const userInitials =
     CheckCircle,
     Plus,
     LogOut,
+    TrendingUp,
+    Repeat2,
+    HandCoins,
   } from 'lucide';
 
   const iconSet = {
-    Leaf,
     Eye,
     EyeOff,
     ArrowDownLeft,
@@ -612,6 +628,9 @@ const userInitials =
     CheckCircle,
     Plus,
     LogOut,
+    TrendingUp,
+    Repeat2,
+    HandCoins,
   };
   const refreshIcons = () => createIcons({ icons: iconSet });
 
@@ -827,7 +846,17 @@ const userInitials =
     if (!amount || !title) return;
 
     if (!selectedWalletId) return showToast('Buat dompet terlebih dahulu.');
-    const response = await fetch('/api/finance', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'transaction.create', data: { title, amount, type: modalType, category_id: category === 'none' ? null : category, wallet_id: selectedWalletId } }) });
+    const attachment = (document.getElementById('input-attachment') as HTMLInputElement).files?.[0];
+    let imageUrl: string | undefined;
+    if (attachment) {
+      const formData = new FormData();
+      formData.append('file', attachment);
+      const uploadResponse = await fetch('/api/upload', { method: 'POST', body: formData });
+      const uploadResult = await uploadResponse.json();
+      if (!uploadResponse.ok) return showToast(uploadResult.error || 'Foto gagal diunggah');
+      imageUrl = uploadResult.url;
+    }
+    const response = await fetch('/api/finance', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'transaction.create', data: { title, amount, type: modalType, category_id: category === 'none' ? null : category, wallet_id: selectedWalletId, image_url: imageUrl } }) });
     const result = await response.json();
     if (!response.ok) return showToast(result.error || 'Transaksi gagal disimpan');
     financeData = result.finance;
@@ -855,10 +884,12 @@ const userInitials =
   function showToast(msg: string) {
     const toast = document.getElementById('toast')!;
     document.getElementById('toast-msg')!.textContent = msg;
-    toast.classList.remove('hidden');
+    toast.classList.remove('-translate-y-5', 'scale-75', 'opacity-0');
+    toast.classList.add('translate-y-0', 'scale-100', 'opacity-100');
     window.clearTimeout(toastTimer);
     toastTimer = window.setTimeout(() => {
-      toast.classList.add('hidden');
+      toast.classList.remove('translate-y-0', 'scale-100', 'opacity-100');
+      toast.classList.add('-translate-y-5', 'scale-75', 'opacity-0');
     }, 2500);
   }
 
@@ -936,6 +967,32 @@ const userInitials =
   document.getElementById('toggle-balance')!.addEventListener('click', toggleBalance);
   document.getElementById('transfer-btn')!.addEventListener('click', () => showToast('Fitur Transfer antar dompet segera hadir'));
   document.getElementById('new-budget-btn')!.addEventListener('click', () => showToast('Tambah target baru'));
+  document.querySelectorAll<HTMLElement>('[data-feature]').forEach((button) => button.addEventListener('click', () => {
+    const feature = button.dataset.feature;
+    if (feature === 'expense') return openAddModal('expense');
+    if (feature === 'investment') {
+      openAddModal('income');
+      window.setTimeout(() => {
+        const category = financeCategories.find((item) => item.name.toLowerCase().includes('invest'));
+        if (category) (document.getElementById('input-category') as HTMLSelectElement).value = category.id;
+        (document.getElementById('input-title') as HTMLInputElement).value = 'Investasi';
+      }, 0);
+      return;
+    }
+    if (feature === 'receivable') {
+      const counterparty = window.prompt('Nama pihak piutang');
+      if (!counterparty) return;
+      const amount = Number(window.prompt('Nominal piutang') || 0);
+      if (!amount) return;
+      fetch('/api/finance', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'debt.create', data: { counterparty, amount, kind: 'receivable' } }) })
+        .then(async (response) => { const result = await response.json(); if (!response.ok) return showToast(result.error || 'Piutang gagal disimpan'); showToast('Piutang berhasil disimpan'); financeData = result.finance; await init(); });
+      return;
+    }
+    if (feature === 'routine') {
+      openAddModal('expense');
+      window.setTimeout(() => { (document.getElementById('input-title') as HTMLInputElement).value = 'Transaksi rutin'; showToast('Isi nominal dan simpan transaksi rutin'); }, 0);
+    }
+  }));
   document.querySelectorAll<HTMLElement>('[data-finance-action]').forEach((button) => button.addEventListener('click', async () => {
     const action = button.dataset.financeAction;
     const name = window.prompt(action === 'goal.create' ? 'Nama goal' : action === 'saving.create' ? 'Nama tabungan' : 'Nama pihak');

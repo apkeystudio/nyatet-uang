@@ -75,6 +75,7 @@ export interface TransactionDoc {
   to_wallet_id: ObjectId | null;
   date: Date;
   note: string;
+  image_url?: string;
   status: string;
   created_at: Date;
   updated_at: Date;
@@ -720,6 +721,7 @@ async function saveTransaction(ownerId: number, data: Record<string, unknown>, i
   if (type !== 'transfer' && !title) fail('Keterangan transaksi wajib diisi.');
   if (type === 'transfer' && !title) title = 'Transfer antar dompet';
   const note = asString(data.note, 300);
+  const imageUrl = asString(data.image_url, 500);
   const date = parseDateInputValue(data.date) ?? new Date();
 
   const walletId = parseObjectId(data.wallet_id);
@@ -757,6 +759,7 @@ async function saveTransaction(ownerId: number, data: Record<string, unknown>, i
           title,
           amount,
           note,
+          image_url: imageUrl,
           date,
           wallet_id: walletId,
           to_wallet_id: toWalletId,
@@ -776,6 +779,7 @@ async function saveTransaction(ownerId: number, data: Record<string, unknown>, i
     title,
     amount,
     note,
+    image_url: imageUrl,
     date,
     wallet_id: walletId,
     to_wallet_id: toWalletId,
